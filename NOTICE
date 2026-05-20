@@ -1,0 +1,45 @@
+NZ Legislation & Caselaw MCP (BYOK build)
+==========================================
+
+This server consumes data from third-party sources. Attribution and licence
+information for each is recorded below.
+
+---
+
+NZ Parliamentary Counsel Office (PCO) — legislation.govt.nz
+-----------------------------------------------------------
+
+Legislation data is retrieved from the official PCO Legislation API
+(api.legislation.govt.nz) and the rendered pages of legislation.govt.nz,
+operated by the New Zealand Parliamentary Counsel Office. Use is subject to
+the terms of service published at legislation.govt.nz. Each user of this
+MCP server supplies their own PCO API key (BYOK).
+
+---
+
+OpenLaw NZ — openlaw.nz
+-----------------------
+
+Caselaw data (case metadata, judgment text, citation graph, legislation-to-
+case mappings) is retrieved from the OpenLaw NZ public GraphQL API at
+api.openlaw.nz/graphql.
+
+OpenLaw NZ is an independent open-source project that ingests New Zealand
+judgments and exposes them via a public API. Their codebase is licensed under
+GPL-3.0; this MCP server consumes their API only and does not incorporate
+their source code, so it is not bound by their licence terms. We
+nevertheless acknowledge their work and gratefully credit them.
+
+The OpenLaw NZ team granted explicit permission for this server to consume
+their API and surface their data to Claude users. The OpenLaw NZ caselaw
+corpus is current to 2023; this limitation is surfaced in every caselaw tool
+response and in the skill text.
+
+Project home: https://www.openlaw.nz
+GitHub org:   https://github.com/openlawnz
+Contact:      via the OpenLaw NZ website
+
+---
+
+mcp-handler, @modelcontextprotocol/sdk, and other npm dependencies are
+licensed under their respective terms; see package.json for the full list.

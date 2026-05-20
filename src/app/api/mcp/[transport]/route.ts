@@ -9,6 +9,11 @@ import {
   searchLegislationRss, searchLegislationRssSchema,
   getLegislationContent, getLegislationContentSchema,
 } from "@/lib/tools";
+import {
+  getCase, getCaseSchema,
+  casesCitingSection, casesCitingSectionSchema,
+  findCaseByCitation, findCaseByCitationSchema,
+} from "@/lib/openlaw-tools";
 
 const handler = createMcpHandler(
   (server) => {
@@ -53,6 +58,44 @@ const handler = createMcpHandler(
         "Use this whenever you need to quote statutory text — paraphrasing retrieved text is prohibited.",
       getLegislationContentSchema,
       getLegislationContent,
+    );
+
+    // ---------- OpenLaw NZ caselaw tools ----------
+    // Data sourced from OpenLaw NZ (https://www.openlaw.nz). Corpus current to
+    // 2023; no judgments after that date. Tool responses carry a _meta
+    // staleness disclaimer and a _skill_reminder block — see the caselaw
+    // addendum in skill-instructions.ts.
+
+    server.tool(
+      "get_case",
+      "Fetch a single NZ judgment from the OpenLaw corpus by case_id. Returns case metadata, " +
+        "neutral citation, court, date, the legislation sections it cites, the cases it cites, " +
+        "the cases that cite it, and the judgment text (truncated by default; pass include_full_text=true " +
+        "for the full text — judgments can be 200KB+). Use this after cases_citing_section or " +
+        "find_case_by_citation hands you a case_id. Caselaw corpus is current to 2023.",
+      getCaseSchema,
+      getCase,
+    );
+
+    server.tool(
+      "cases_citing_section",
+      "Find NZ cases that cite a specific section of legislation, returning paragraph-level " +
+        "excerpts of the judgment text around each citation. This is the primary bridge from " +
+        "legislation to caselaw — use it after get_legislation_content to see how courts have " +
+        "interpreted a section. Each excerpt includes the [N] paragraph marker for verbatim " +
+        "quoting. Caselaw corpus is current to 2023.",
+      casesCitingSectionSchema,
+      casesCitingSection,
+    );
+
+    server.tool(
+      "find_case_by_citation",
+      "Look up a NZ case in the OpenLaw corpus by its neutral citation string (e.g. " +
+        "'[2017] NZCA 587'). Returns case metadata if found. Use this when the user pastes a " +
+        "citation and you need the case_id to fetch further detail. Caselaw corpus is current " +
+        "to 2023.",
+      findCaseByCitationSchema,
+      findCaseByCitation,
     );
   },
   {
