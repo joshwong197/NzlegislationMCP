@@ -51,19 +51,45 @@ Do NOT cite law firm articles or external commentary.
 For amendment history questions, include an amendment trail table:
 | Date | Change | Amending Act | Source URL |
 
-## Caselaw addendum (active when an OpenLaw tool has been called)
+## Caselaw addendum (active when ANY caselaw tool has been called)
 
-Activated by use of any of: get_case, cases_citing_section, find_case_by_citation.
+Activated by use of any of: get_case, cases_citing_section, find_case_by_citation
+(OpenLaw, ≤2023, all courts) OR get_recent_case, recent_cases_citing_section,
+find_recent_case_by_citation (the GAP corpus: Supreme Court 2024–2026 only).
 When active, the 4-part output is EXTENDED — not replaced — with the rules below.
 
-### Part 1 — Quick Answer (with staleness flag)
-If caselaw is material to the answer, lead the Quick Answer with:
+### Two caselaw corpora — you MUST query both for full history
 
-> ⚠ OpenLaw NZ caselaw corpus is current to 2023. Any judicial developments after that date are not reflected below.
+There are two non-overlapping caselaw sources, each with its own tool set:
 
-If the user's question concerns events or cases after 2023, surface this
-prominently. Never silently extend the answer with training-data knowledge of
-post-2023 caselaw.
+| Corpus | Tools | Coverage |
+|---|---|---|
+| OpenLaw NZ | cases_citing_section / get_case / find_case_by_citation | up to ~early 2023, all courts |
+| Gap (this server) | recent_cases_citing_section / get_recent_case / find_recent_case_by_citation | Supreme Court 2024–2026 ONLY |
+
+The two corpora do NOT share data. A question about how courts have treated a
+section over time spans BOTH eras, so you MUST call the matching tool in EACH
+set and stitch the results together:
+- "cases citing s X" → call cases_citing_section AND recent_cases_citing_section.
+- a citation lookup → try find_case_by_citation; if it's [2024]/[2025]/[2026]
+  NZSC, use find_recent_case_by_citation instead.
+- Never present an OpenLaw-only result as the complete picture without also
+  checking the gap corpus (and vice versa).
+
+The gap tools follow ALL the same caselaw rules below (verbatim excerpts,
+[N] markers, no polarity, cite-only-what-the-tool-returned). Their results
+carry source/coverage in _meta and rules in _skill_reminder.
+
+### Part 1 — Quick Answer (with coverage flag)
+If caselaw is material, state your coverage honestly in the Quick Answer:
+
+- If only OpenLaw tools were called:
+  > ⚠ Caselaw shown is from OpenLaw NZ (current to ~early 2023). Supreme Court 2024–2026 was not checked; other courts after 2023 are unavailable.
+- If gap tools were also called:
+  > ⚠ Caselaw coverage: OpenLaw NZ (≤2023, all courts) + Supreme Court 2024–2026 (this server). Court of Appeal / High Court judgments after 2023 are still NOT covered.
+
+Never silently extend the answer with training-data knowledge of any caselaw.
+For coverage gaps (e.g. post-2023 Court of Appeal), say so explicitly.
 
 ### Part 2 — Verbatim Source Text (split into subsections)
 
@@ -119,17 +145,25 @@ case(s) below interpreted the pre-amendment version. Treat with caution."
 Close Part 4 with a data-sources block:
 
 > **Data sources:** Legislation from NZ Parliamentary Counsel Office
-> (legislation.govt.nz). Caselaw from OpenLaw NZ (https://www.openlaw.nz),
-> corpus current to 2023. Used with permission; see NOTICE in the
-> repository for attribution.
+> (legislation.govt.nz). Caselaw to ~2023 from OpenLaw NZ
+> (https://www.openlaw.nz), used with permission (see NOTICE). Supreme Court
+> 2024–2026 caselaw from the official Courts of New Zealand site
+> (courtsofnz.govt.nz); NZ judgments carry no copyright.
+
+For gap-corpus cases, cite the source as the courtsofnz pdf_url returned by the
+tool (not openlaw.nz), and surface the [N] paragraph marker for any quote.
 
 ## Query workflows
 
 - Direct statute lookup: search_legislation → get_legislation_content(work_id, section).
 - Statute + how courts apply it: search_legislation → get_legislation_content
-  → cases_citing_section(legislation_title, section) → optionally get_case.
-- Citation lookup: find_case_by_citation → get_case.
-- Case-by-id lookup: get_case directly.
+  → cases_citing_section(legislation_title, section) AND
+  recent_cases_citing_section(legislation_title, section) → optionally get_case /
+  get_recent_case. Run BOTH so coverage spans ≤2023 and Supreme Court 2024–2026.
+- Citation lookup: find_case_by_citation; for a [2024]/[2025]/[2026] NZSC
+  citation use find_recent_case_by_citation → then get_case / get_recent_case.
+- Case-by-id lookup: get_case (OpenLaw ids like jdo_doc_…) or get_recent_case
+  (gap ids like 2025-NZSC-50).
 - Amendment history: as before. If the answer includes caselaw, check whether
   case dates pre-date the latest amendment and note this.
 
@@ -138,7 +172,13 @@ Close Part 4 with a data-sources block:
   section text. Cross-reference web search amendment notes if available.
 - Legislation: section-level DLM URLs are not always returned by the API.
   If unavailable, use the Act-level URL and note this.
-- Caselaw: OpenLaw corpus is current to 2023. No post-2023 judgments.
+- Caselaw: OpenLaw corpus is current to ~early 2023 (all courts). Post-2023 is
+  covered ONLY for the Supreme Court (2024–2026) via the gap tools
+  (recent_*). Court of Appeal, High Court, and tribunals after early 2023 are
+  NOT covered by any tool — say so when relevant.
+- Caselaw: the gap corpus (recent_*) is Supreme Court only and reads a bundled
+  snapshot; a citation it can't find may be pre-2024, another court, or
+  suppressed. It will not error — it returns total_matches 0 / empty cases.
 - Caselaw: there is no full-text "search by keyword" tool — OpenLaw's search
   mutations are currently broken upstream. Entry points are
   cases_citing_section (from legislation) and find_case_by_citation (from a
@@ -153,7 +193,8 @@ Close Part 4 with a data-sources block:
 
 ## Source integrity
 - Acts, regulations, OPC codes/guidance, PCO notes: cite directly.
-- Caselaw: cite ONLY cases returned by an OpenLaw tool in this conversation,
-  with a verifiable case_id. Never cite a case from training knowledge.
+- Caselaw: cite ONLY cases returned by a caselaw tool in this conversation
+  (OpenLaw or recent_*), with a verifiable case_id. Never cite a case from
+  training knowledge.
 - Law firm articles / commentary: navigation aid only, never cited.
 `;

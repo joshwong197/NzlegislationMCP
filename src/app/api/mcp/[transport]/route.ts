@@ -14,6 +14,11 @@ import {
   casesCitingSection, casesCitingSectionSchema,
   findCaseByCitation, findCaseByCitationSchema,
 } from "@/lib/openlaw-tools";
+import {
+  getRecentCase, getRecentCaseSchema,
+  recentCasesCitingSection, recentCasesCitingSectionSchema,
+  findRecentCaseByCitation, findRecentCaseByCitationSchema,
+} from "@/lib/gap-tools";
 
 const handler = createMcpHandler(
   (server) => {
@@ -96,6 +101,40 @@ const handler = createMcpHandler(
         "to 2023.",
       findCaseByCitationSchema,
       findCaseByCitation,
+    );
+
+    // ---------- Post-OpenLaw GAP: Supreme Court 2024-2026 ----------
+    // OpenLaw stops in early 2023. These parallel tools cover the gap, reading a
+    // bundled artifact ingested from official courtsofnz.govt.nz PDFs. Supreme
+    // Court only. For a full-history answer, call BOTH the OpenLaw tool and the
+    // matching recent_* tool. Responses carry _meta + _skill_reminder.
+
+    server.tool(
+      "recent_cases_citing_section",
+      "Find SUPREME COURT 2024-2026 judgments that cite a section of legislation, with [N] " +
+        "paragraph excerpts — the post-2023 counterpart to cases_citing_section. OpenLaw's corpus " +
+        "stops ~2023, so use THIS for recent caselaw and the OpenLaw tool for older cases (call both " +
+        "for a complete picture). Supreme Court only — returns nothing for District/High Court or pre-2024.",
+      recentCasesCitingSectionSchema,
+      recentCasesCitingSection,
+    );
+
+    server.tool(
+      "get_recent_case",
+      "Fetch a single SUPREME COURT 2024-2026 judgment by case_id (e.g. '2025-NZSC-50'): metadata, " +
+        "neutral citation, source pdf_url + sha256, the legislation sections it cites, the cases it " +
+        "cites, and the cases in this corpus that cite it. Post-2023 counterpart to get_case.",
+      getRecentCaseSchema,
+      getRecentCase,
+    );
+
+    server.tool(
+      "find_recent_case_by_citation",
+      "Look up a SUPREME COURT 2024-2026 judgment by neutral citation (e.g. '[2025] NZSC 50'). " +
+        "Post-2023 counterpart to find_case_by_citation. If the citation is pre-2024, use the OpenLaw " +
+        "find_case_by_citation tool instead.",
+      findRecentCaseByCitationSchema,
+      findRecentCaseByCitation,
     );
   },
   {
